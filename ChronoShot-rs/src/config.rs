@@ -1,4 +1,4 @@
-//! 配置读写：沿用旧版配置路径（%APPDATA%\SnapTimer\SnapTimer.ini），升级不丢配置。
+//! 配置读写：%APPDATA%\ChronoShot\ChronoShot.ini。
 
 use std::env;
 use std::fs;
@@ -123,17 +123,18 @@ fn unescape_ini(raw: &str) -> String {
     out
 }
 
-pub fn config_dir() -> PathBuf {    if let Ok(override_dir) = env::var("SNAPTIMER_DATA_DIR") {
+pub fn config_dir() -> PathBuf {
+    if let Ok(override_dir) = env::var("CHRONOSHOT_DATA_DIR") {
         if !override_dir.trim().is_empty() {
             return PathBuf::from(override_dir);
         }
     }
     if let Ok(appdata) = env::var("APPDATA") {
         if !appdata.trim().is_empty() {
-            return PathBuf::from(appdata).join("SnapTimer");
+            return PathBuf::from(appdata).join("ChronoShot");
         }
     }
-    PathBuf::from(env::var("USERPROFILE").unwrap_or_else(|_| ".".into())).join(".snaptimer")
+    PathBuf::from(env::var("USERPROFILE").unwrap_or_else(|_| ".".into())).join(".chronoshot")
 }
 
 pub fn default_folder() -> String {
@@ -191,7 +192,7 @@ impl Config {
     fn settings_path() -> PathBuf {
         let dir = config_dir();
         let _ = fs::create_dir_all(&dir);
-        dir.join("SnapTimer.ini")
+        dir.join("ChronoShot.ini")
     }
 
     pub fn load() -> Self {
@@ -328,17 +329,17 @@ mod tests {
         assert_eq!(Config::default().auto_stop_value, DEFAULT_AUTO_STOP_VALUE);
 
         // 保存到独立目录，再读回来确认三个新键都已落盘（分钟单位也往返一致）。
-        let dir = std::env::temp_dir().join(format!("snaptimer-cfg-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("chronoshot-cfg-test-{}", std::process::id()));
         let _ = fs::create_dir_all(&dir);
-        let old = env::var("SNAPTIMER_DATA_DIR").ok();
-        env::set_var("SNAPTIMER_DATA_DIR", &dir);
+        let old = env::var("CHRONOSHOT_DATA_DIR").ok();
+        env::set_var("CHRONOSHOT_DATA_DIR", &dir);
         let mut cfg = minutes.clone();
         cfg.folder = "C:\\snap shots".to_string();
         cfg.save();
         let loaded = Config::load();
         match old {
-            Some(v) => env::set_var("SNAPTIMER_DATA_DIR", v),
-            None => env::remove_var("SNAPTIMER_DATA_DIR"),
+            Some(v) => env::set_var("CHRONOSHOT_DATA_DIR", v),
+            None => env::remove_var("CHRONOSHOT_DATA_DIR"),
         }
         let _ = fs::remove_dir_all(&dir);
         assert!(loaded.auto_stop_enabled);

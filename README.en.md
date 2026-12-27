@@ -35,7 +35,7 @@ Get the latest version from [GitHub Releases](https://github.com/Sanye223/Chrono
 - **Window appearance**: borderless card as the whole window, with **true 24 DIP antialiased rounded corners** (layered window with per-pixel alpha, desktop shows through outside the corners); drag the title bar to move. When idle, `×` quits and `—` minimizes to tray; while running, `× / —` only minimize to tray and explain that the task is still running in the background.
 - **Single instance**: launching the program again while it is running brings the background window to the front and exits.
 - **Output and protection**: PNG naming `截屏_YYYYMMDD_HHMMSS.png` (Screenshot_YYYYMMDD_HHMMSS.png), with `_2` etc. added for repeats within the same second; multiple monitors are stitched into one virtual-desktop image at physical pixels; all-black frames from a locked / asleep screen are skipped and retried next interval; save failures show a hint and are retried continuously.
-- **Config persistence**: interval, unit, save location, tray option, and auto-stop toggle / value / unit (`auto_stop_enabled`, `auto_stop_value`, `auto_stop_unit`) are debounced and saved to `%APPDATA%\SnapTimer\SnapTimer.ini` (the internal config directory keeps its old name so upgrades keep settings; values follow QSettings escaping for `\` and quotes and stay compatible with older config files).
+- **Config persistence**: interval, unit, save location, tray option, and auto-stop toggle / value / unit (`auto_stop_enabled`, `auto_stop_value`, `auto_stop_unit`) are debounced and saved to `%APPDATA%\ChronoShot\ChronoShot.ini` (values follow QSettings escaping for `\` and quotes, staying compatible with the old config file format).
 
 ## Usage
 

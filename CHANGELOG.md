@@ -7,7 +7,8 @@
 - **限时自动停止**开关：可设置 1–720 小时，或 1–43200 分钟（最长 30 天）。
 - 支持 `− / +` 步进、直接输入数字，以及在「小时 / 分钟」之间切换单位。
 - 运行中实时显示「还剩 HH:MM:SS」；到点自动停止定时截图并提示本次保存张数，窗口在托盘时发送托盘通知。
-- 新增配置项：`auto_stop_enabled`、`auto_stop_value`、`auto_stop_unit`（保存在 `%APPDATA%\SnapTimer\SnapTimer.ini`）。
+- 新增配置项：`auto_stop_enabled`、`auto_stop_value`、`auto_stop_unit`（保存在 `%APPDATA%\ChronoShot\ChronoShot.ini`）。
+- 配置目录改为 `%APPDATA%\ChronoShot\ChronoShot.ini`（不再使用旧的 `%APPDATA%\SnapTimer` 目录）。
 
 ### 首个公开版本
 
