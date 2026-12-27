@@ -1,5 +1,7 @@
 # ChronoShot · 定时截屏（Rust 原生版）
 
+**简体中文** | [English](README.en.md)
+
 > 按设定的秒数 / 分钟数，自动截取整个屏幕并保存为 PNG。**纯 Rust + Win32 原生实现**，不带任何运行库：单个 EXE 约 **443 KB**，双击即开、常驻内存约 45 MB。当前仓库只保留这一版。
 
 **当前版本：v1.1**（2026-12-27）· 更新内容见 [CHANGELOG.md](CHANGELOG.md)
