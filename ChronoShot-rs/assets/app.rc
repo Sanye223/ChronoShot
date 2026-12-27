@@ -15,13 +15,13 @@ BEGIN
     BEGIN
         BLOCK "080404b0"
         BEGIN
-            VALUE "CompanyName", "SnapTimer"
-            VALUE "FileDescription", "定时截屏 Rust 版 - 全屏自动截图工具"
+            VALUE "CompanyName", "ChronoShot"
+            VALUE "FileDescription", "ChronoShot 定时截屏 - 全屏自动截图工具"
             VALUE "FileVersion", "1.1.0"
-            VALUE "InternalName", "SnapTimerRs"
+            VALUE "InternalName", "ChronoShotRs"
             VALUE "LegalCopyright", "Copyright (c) 2026 Sanye223"
-            VALUE "OriginalFilename", "定时截屏-Rust版.exe"
-            VALUE "ProductName", "定时截屏 Rust 版"
+            VALUE "OriginalFilename", "ChronoShot.exe"
+            VALUE "ProductName", "ChronoShot 定时截屏"
             VALUE "ProductVersion", "1.1.0"
         END
     END

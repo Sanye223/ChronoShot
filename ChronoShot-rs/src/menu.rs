@@ -33,7 +33,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use crate::gfx::{hex, measure_dwrite, Gfx, HAlign, Rect, VAlign, FONT_UI};
 use crate::platform::{self, TrayCommand};
 
-const CLASS_NAME: &str = "SnapTimerRsTrayMenu";
+const CLASS_NAME: &str = "ChronoShotRsTrayMenu";
 const WM_MOUSELEAVE: u32 = 0x02A3;
 
 /// 通知主窗口“用户选择了托盘菜单项”，wparam 为命令编号。
@@ -189,7 +189,7 @@ pub fn show(owner: HWND, factory: &ID2D1Factory, dwrite: &IDWriteFactory, runnin
         y = y.clamp(work.top, (work.bottom - ph).max(work.top));
 
         let class_w = platform::wide(CLASS_NAME);
-        let title_w = platform::wide("定时截屏托盘菜单");
+        let title_w = platform::wide("ChronoShot 托盘菜单");
         let instance = platform::module_instance();
         let hwnd = CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST,

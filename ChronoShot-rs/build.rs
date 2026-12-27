@@ -30,7 +30,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let res_path = out_dir.join("snaptimer.res");
+    let res_path = out_dir.join("chronoshot.res");
 
     if let Some(rc) = find_rc() {
         let status = Command::new(&rc)

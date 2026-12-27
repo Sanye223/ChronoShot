@@ -1,4 +1,4 @@
-# 定时截屏（Rust 原生版）
+# ChronoShot · 定时截屏（Rust 原生版）
 
 > 按设定的秒数 / 分钟数，自动截取整个屏幕并保存为 PNG。**纯 Rust + Win32 原生实现**，不带任何运行库：单个 EXE 约 **443 KB**，双击即开、常驻内存约 45 MB。当前仓库只保留这一版。
 
@@ -6,9 +6,9 @@
 
 ## 下载
 
-最新版见 [GitHub Releases](https://github.com/Sanye223/SnapTimer/releases/latest)：下载 `SnapTimer-v1.1-win64.zip`（含 EXE 与说明），或单独的 `SnapTimer-v1.1-win64.exe`。
+最新版见 [GitHub Releases](https://github.com/Sanye223/ChronoShot/releases/latest)：下载 `ChronoShot-v1.1-win64.zip`（含 EXE 与说明），或单独的 `ChronoShot-v1.1-win64.exe`。
 
-![界面预览](SnapTimer-rs/assets/preview.png)
+![界面预览](ChronoShot-rs/assets/preview.png)
 
 ## 功能
 
@@ -33,11 +33,11 @@
 - **窗口外观**：无边框整窗卡片，**真正的 24 DIP 抗锯齿圆角**（分层窗口逐像素 alpha，圆角外透出桌面），可拖动标题栏移动；待机时 `×` 退出、`—` 收进托盘；运行中 `× / —` 只收进托盘并提示任务仍在后台。
 - **单实例**：已运行时再次打开程序，会把后台窗口唤回前台后退出。
 - **输出与保护**：PNG 命名 `截屏_YYYYMMDD_HHMMSS.png`，同秒重复自动加 `_2`；多显示器按虚拟桌面拼成一张、按物理像素输出；锁屏 / 熄屏的全黑帧自动跳过并在下周期重试；保存失败会提示并持续重试。
-- **配置持久化**：间隔、单位、保存位置、托盘选项、限时自动停止的开关 / 时长 / 单位（`auto_stop_enabled`、`auto_stop_value`、`auto_stop_unit`）防抖保存到 `%APPDATA%\SnapTimer\SnapTimer.ini`（按 QSettings 规则转义 `\` 与引号，兼容旧版配置文件）。
+- **配置持久化**：间隔、单位、保存位置、托盘选项、限时自动停止的开关 / 时长 / 单位（`auto_stop_enabled`、`auto_stop_value`、`auto_stop_unit`）防抖保存到 `%APPDATA%\SnapTimer\SnapTimer.ini`（内部配置目录沿用旧名，升级不丢配置；按 QSettings 规则转义 `\` 与引号，兼容旧版配置文件）。
 
 ## 使用方法
 
-1. 双击 `定时截屏-Rust版.exe`。
+1. 双击 `ChronoShot.exe`。
 2. 设置截图间隔（数字 + 秒/分钟，或直接点预设）。
 3. 确认保存位置（默认 `图片\定时截屏`，点「更改」可选择任意文件夹）。
 4. 点「开始定时截图」→ 立即截第一张并收进右下角托盘（Windows 11 新托盘图标可能藏在 `^` 里；再次双击 EXE 或点托盘图标都能唤回窗口）。
@@ -64,8 +64,8 @@
 ## 源码结构
 
 ```
-定时截屏-Rust版.exe          # 最终成品（约 443 KB）
-SnapTimer-rs/
+ChronoShot.exe               # 最终成品（约 443 KB）
+ChronoShot-rs/
 ├── Cargo.toml / Cargo.lock  # 仅 windows 0.57、png 0.18 两个直接依赖
 ├── build.rs                 # 调用 rc.exe 嵌入图标、DPI 清单与版本信息
 ├── assets/
@@ -88,7 +88,7 @@ SnapTimer-rs/
 ## 实现要点
 
 - **限时自动停止**：`start_timer` 按 `auto_stop_value` / `auto_stop_unit` 算出 `auto_stop_at = Instant::now() + 时长`。`on_tick` 先判断截止时间，到点且没有在途截图时调用 `stop_timer_auto`（窗口静默则发托盘通知，可见则 Toast 显示本次张数），再判断下一张的 `next_due`，因此到点后不再排新截图；运行中卡片用同一截止时间计算「还剩」倒计时。
-- **后台低优先级截屏**：`request_capture` 先在 UI 线程把本窗口隐藏、等 210 ms 让桌面合成稳定，然后 `start_capture_worker` 起一个名为 `snaptimer-capture` 的线程完成「`capture_screen` → `save_screenshot` → `make_thumbnail`」，线程内第一件事是 `SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL)`；完成后通过 `mpsc` 发回结果并 `PostMessageW(WM_CAPTURE_DONE)`，主线程在 `on_capture_done` 里更新最近截图、Toast/托盘通知并恢复窗口。和前台游戏撞到同一个核时，低于普通的优先级会让系统优先调度游戏线程。
+- **后台低优先级截屏**：`request_capture` 先在 UI 线程把本窗口隐藏、等 210 ms 让桌面合成稳定，然后 `start_capture_worker` 起一个名为 `chronoshot-capture` 的线程完成「`capture_screen` → `save_screenshot` → `make_thumbnail`」，线程内第一件事是 `SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL)`；完成后通过 `mpsc` 发回结果并 `PostMessageW(WM_CAPTURE_DONE)`，主线程在 `on_capture_done` 里更新最近截图、Toast/托盘通知并恢复窗口。和前台游戏撞到同一个核时，低于普通的优先级会让系统优先调度游戏线程。
 - **PNG 编码提速**：默认的 `Balanced + Adaptive` 滤波要逐行评估 5 种滤波器、再跑 6 级 deflate，是截屏 CPU 的大头；改为固定 `Filter::Up` + `flate2 Level(1)` 后编码时间降到约 1/10（合成 1440p 图 576 ms → 51 ms），代价是 PNG 体积约翻倍（实测本机桌面 0.67 MB → 1.36 MB），CPU 峰值窗口从 ~0.4 s 缩到 ~0.2 s 以内。
 - **分层窗口圆角**：窗口以 `WS_EX_LAYERED` 创建，每次重绘把 Direct2D 输出画到内存 DIB（32bpp 自上而下），再按 `半径 = 24 DIP × 缩放` 给四角算像素覆盖率做预乘 alpha 蒙版，最后 `UpdateLayeredWindow` 提交。因此圆角与界面里绘制的 24px 描边弧线完全重合，边缘带抗锯齿、圆角外透明透出桌面。分层窗口不会收到系统的 `WM_PAINT`，所以 `invalidate()` 直接触发离屏渲染；窗口隐藏到托盘期间跳过渲染，重新显示时再补画。
 - **自绘托盘菜单**：`menu.rs` 维护一个独立的 `WS_POPUP` 顶层窗口（`WS_EX_TOOLWINDOW | WS_EX_TOPMOST`，DWM 圆角 + 阴影），自身的窗口过程处理绘制、鼠标悬停、键盘与失焦关闭；选择菜单项后通过 `PostMessageW(WM_MENU_CMD)` 把命令异步发回主窗口，不阻塞消息循环。位置按光标点计算并在工作区内翻转/夹取。
@@ -102,10 +102,10 @@ SnapTimer-rs/
 环境：Rust stable（MSVC 工具链，本机 1.99.1）+ Windows SDK 的 `rc.exe`（`build.rs` 会自动在 `Windows Kits\10\bin\*\x64\` 中查找，也可用环境变量 `RC_EXE` 指定）。
 
 ```powershell
-cd SnapTimer-rs
+cd ChronoShot-rs
 cargo test --offline
 cargo build --release --offline
-# 产物：target\release\snaptimer-rs.exe（可直接改名）
+# 产物：target\release\chronoshot-rs.exe（可直接改名）
 ```
 
 ## 验证记录（本机 2560×1440 @125%，单显示器）

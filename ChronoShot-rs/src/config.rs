@@ -1,4 +1,4 @@
-//! 配置读写：与 Python 版保持相同路径与格式（%APPDATA%\SnapTimer\SnapTimer.ini）。
+//! 配置读写：沿用旧版配置路径（%APPDATA%\SnapTimer\SnapTimer.ini），升级不丢配置。
 
 use std::env;
 use std::fs;

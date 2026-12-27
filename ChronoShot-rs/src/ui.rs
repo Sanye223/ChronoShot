@@ -378,8 +378,8 @@ pub fn render(app: &App, gfx: &mut Gfx) {
 
     // ---------------- 标题栏 ----------------
     draw_brand(gfx, 24.0, 19.0, 40.0);
-    tx(gfx, "定时截屏", FONT_UI, 20.0, 600, hex(0xF5F7FB), Rect::new(75.0, 17.0, 140.0, 27.0), HAlign::Left, VAlign::Center);
-    tx(gfx, "全屏自动截图，安静保存每一次画面", FONT_UI, 11.0, 400, hex(0x7E8A9E), Rect::new(75.0, 43.0, 250.0, 16.0), HAlign::Left, VAlign::Center);
+    tx(gfx, "ChronoShot", FONT_UI, 20.0, 600, hex(0xF5F7FB), Rect::new(75.0, 17.0, 180.0, 27.0), HAlign::Left, VAlign::Center);
+    tx(gfx, "定时截屏 · 全屏自动截图，安静保存每一次画面", FONT_UI, 11.0, 400, hex(0x7E8A9E), Rect::new(75.0, 43.0, 280.0, 16.0), HAlign::Left, VAlign::Center);
 
     draw_status_pill(app, gfx, now);
     draw_window_button(app, gfx, &app.layout.close, true);

@@ -405,9 +405,9 @@ impl App {
         if msg == self.taskbar_created && self.taskbar_created != 0 {
             if !self.preview_mode {
                 let tip = if self.running {
-                    format!("定时截屏 · 运行中（每 {}）", format_interval(self.active_interval))
+                    format!("ChronoShot · 运行中（每 {}）", format_interval(self.active_interval))
                 } else {
-                    "定时截屏 · 待机中".to_string()
+                    "ChronoShot · 待机中".to_string()
                 };
                 self.tray.added = false;
                 self.tray.add(&tip, self.running);
@@ -1366,7 +1366,7 @@ impl App {
                 );
             }
         } else if by_tray && self.tray.added && !visible {
-            self.tray.notify("定时截屏已停止", &format!("本次共保存 {} 张截图", count), false);
+            self.tray.notify("ChronoShot 已停止定时截图", &format!("本次共保存 {} 张截图", count), false);
         } else if visible {
             self.toast(format!("已停止定时截图，本次共保存 {} 张", count), ToastKind::Info, 2000, hwnd);
         }
@@ -1419,7 +1419,7 @@ impl App {
         self.capture_rx = Some(rx);
         let hwnd_raw = hwnd.0;
         let spawned = std::thread::Builder::new()
-            .name("snaptimer-capture".to_string())
+            .name("chronoshot-capture".to_string())
             .spawn(move || {
                 unsafe {
                     let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
@@ -1544,7 +1544,7 @@ impl App {
                             format_interval(self.active_interval),
                             folder_name
                         );
-                        self.tray.notify("定时截屏已启动", &body, false);
+                        self.tray.notify("ChronoShot 已启动定时截图", &body, false);
                     }
                 }
             }
@@ -1665,7 +1665,7 @@ impl App {
         if self.is_visible(hwnd) {
             self.toast(text.to_string(), kind, duration_ms, hwnd);
         } else if self.tray.added {
-            self.tray.notify("定时截屏", text, kind == ToastKind::Error);
+            self.tray.notify("ChronoShot 定时截屏", text, kind == ToastKind::Error);
         }
     }
 
@@ -1710,7 +1710,7 @@ impl App {
                 let _ = ShowWindow(hwnd, SW_HIDE);
             }
             self.tray.notify(
-                "定时截屏继续在后台运行",
+                "ChronoShot 继续在后台运行",
                 "点击托盘图标（可能在右下角 ^ 中）可以重新打开窗口或停止任务。",
                 false,
             );
@@ -1858,8 +1858,8 @@ fn synthetic_thumb() -> Thumb {
 
 fn tooltip_text(running: bool, active_interval: u32) -> String {
     if running {
-        format!("定时截屏 · 运行中（每 {}）", format_interval(active_interval))
+        format!("ChronoShot · 运行中（每 {}）", format_interval(active_interval))
     } else {
-        "定时截屏 · 待机中".to_string()
+        "ChronoShot · 待机中".to_string()
     }
 }

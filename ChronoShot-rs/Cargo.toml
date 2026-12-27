@@ -1,9 +1,9 @@
 [package]
-name = "snaptimer-rs"
+name = "chronoshot-rs"
 version = "1.1.0"
 edition = "2021"
 build = "build.rs"
-description = "定时截屏 Rust 原生版"
+description = "ChronoShot 定时截屏 Rust 原生版"
 
 [dependencies]
 windows = { version = "0.57.0", features = [

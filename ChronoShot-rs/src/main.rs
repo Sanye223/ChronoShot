@@ -33,8 +33,8 @@ use app::{App, TIMER_PREVIEW, TIMER_TICK};
 use platform::WM_APP_SHOW;
 use ui::{WIN_H, WIN_W};
 
-const CLASS_NAME: &str = "SnapTimerRsMainWindow";
-const WINDOW_TITLE: &str = "定时截屏";
+const CLASS_NAME: &str = "ChronoShotRsMainWindow";
+const WINDOW_TITLE: &str = "ChronoShot 定时截屏";
 
 unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut App;
@@ -72,7 +72,7 @@ fn main() {
     let preview_mode = preview_state.is_some() || render_path.is_some();
 
     // 单实例：已有实例时唤回它的窗口后退出
-    let _mutex = unsafe { CreateMutexW(None, false, w!("Local\\SnapTimer.Rs.SingleInstance.v1")) };
+    let _mutex = unsafe { CreateMutexW(None, false, w!("Local\\ChronoShot.Rs.SingleInstance.v1")) };
     if !preview_mode && unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         let class = platform::wide(CLASS_NAME);
         let existing = unsafe { FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()) };
@@ -211,4 +211,3 @@ fn main() {
         drop(app);
     }
 }
-
