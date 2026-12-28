@@ -11,7 +11,7 @@ use crate::gfx::{
 };
 
 pub const WIN_W: f32 = 532.0;
-pub const WIN_H: f32 = 724.0;
+pub const WIN_H: f32 = 694.0;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Hit {
@@ -25,7 +25,6 @@ pub enum Hit {
     Edit,
     Segment(usize),
     Preset(usize),
-    Toggle,
     AutoStopToggle,
     AutoStopMinus,
     AutoStopEdit,
@@ -60,7 +59,6 @@ pub struct Layout {
     pub segmented: Rect,
     pub seg_cells: [Rect; 2],
     pub chips: Vec<ChipLayout>,
-    pub toggle: Rect,
     pub auto_stop: Rect,
     pub auto_stop_toggle: Rect,
     pub auto_stop_stepper: Rect,
@@ -88,10 +86,9 @@ impl Layout {
         let interval = Rect::new(x0, 230.0, w, 130.0);
         let folder = Rect::new(x0, 372.0, w, 76.0);
         let auto_stop = Rect::new(x0, 460.0, w, 84.0);
-        let latest = Rect::new(x0, 650.0, w, 56.0);
-        let primary = Rect::new(x0, 590.0, w - 10.0 - 142.0, 48.0);
-        let secondary = Rect::new(primary.right() + 10.0, 590.0, 142.0, 48.0);
-        let toggle = Rect::new(26.0, 556.0, 38.0, 22.0);
+        let latest = Rect::new(x0, 620.0, w, 56.0);
+        let primary = Rect::new(x0, 560.0, w - 10.0 - 142.0, 48.0);
+        let secondary = Rect::new(primary.right() + 10.0, 560.0, 142.0, 48.0);
 
         // “限时自动停止”卡片内部：左侧开关，右侧小时步进框，最右为“小时”。
         let auto_stop_toggle = Rect::new(auto_stop.x + 18.0, auto_stop.y + 44.0, 38.0, 22.0);
@@ -151,7 +148,6 @@ impl Layout {
             segmented,
             seg_cells,
             chips,
-            toggle,
             auto_stop,
             auto_stop_toggle,
             auto_stop_stepper,
@@ -198,9 +194,6 @@ impl Layout {
             if chip.rect.contains(x, y) {
                 return Hit::Preset(i);
             }
-        }
-        if self.toggle.contains(x, y) {
-            return Hit::Toggle;
         }
         if self.auto_stop_toggle.contains(x, y) {
             return Hit::AutoStopToggle;
@@ -396,9 +389,6 @@ pub fn render(app: &App, gfx: &mut Gfx) {
 
     // ---------------- 限时自动停止 ----------------
     draw_auto_stop(app, gfx, enabled);
-
-    // ---------------- 托盘选项 ----------------
-    draw_toggle_row(app, gfx, enabled);
 
     // ---------------- 操作按钮 ----------------
     draw_primary_button(app, gfx);
@@ -743,7 +733,7 @@ fn draw_auto_stop(app: &App, gfx: &Gfx, enabled: bool) {
     };
     tx(gfx, &status, FONT_UI, 11.5, 400, status_color, Rect::new(r.right() - 250.0, r.y + 8.0, 232.0, 20.0), HAlign::Right, VAlign::Center);
 
-    // 开关（与“开始后自动最小化到托盘”同款）
+    // 自动停止开关
     let tr = l.auto_stop_toggle;
     let hover_toggle = enabled && app.hover == Hit::AutoStopToggle;
     let track = Rect::new(tr.x + 1.0, tr.y + 2.0, tr.w - 2.0, tr.h - 4.0);
@@ -859,43 +849,6 @@ fn draw_auto_stop(app: &App, gfx: &Gfx, enabled: bool) {
         };
         tx(gfx, label, FONT_UI, 11.0, 600, color, cell, HAlign::Center, VAlign::Center);
     }
-}
-
-fn draw_toggle_row(app: &App, gfx: &Gfx, enabled: bool) {
-    let r = app.layout.toggle;
-    let hover = enabled && app.hover == Hit::Toggle;
-    let cy = r.center_y();
-    let track = Rect::new(r.x + 1.0, r.y + 2.0, r.w - 2.0, r.h - 4.0);
-    if enabled && app.minimize_on_start {
-        gfx.fill_rrect_linear(
-            track,
-            9.0,
-            (track.x, track.y),
-            (track.x, track.bottom()),
-            &[(0.0, hex(0xFF8F45)), (1.0, hex(0xFF6B45))],
-        );
-    } else {
-        gfx.fill_rrect(track, 9.0, if enabled { hex(0x273143) } else { hex(0x1B2331) });
-    }
-    if hover {
-        gfx.stroke_rrect(Rect::new(track.x + 0.5, track.y + 0.5, track.w - 1.0, track.h - 1.0), 9.0, rgba(0xFFFFFF, 55.0 / 255.0), 1.0);
-    }
-    let offset = if app.minimize_on_start { 1.0 } else { 0.0 };
-    let knob_x = track.x + 5.0 + 8.0 + (track.w - 10.0 - 16.0) * offset;
-    gfx.fill_ellipse(knob_x, cy + 0.8, 8.4, 8.4, rgba(0x000000, 45.0 / 255.0));
-    gfx.fill_ellipse(knob_x, cy, 8.0, 8.0, if enabled { hex(0xFFFFFF) } else { hex(0x98A3B5) });
-
-    tx(
-        gfx,
-        "开始后自动最小化到托盘，避免截到本窗口",
-        FONT_UI,
-        12.0,
-        400,
-        hex(0x98A4B8),
-        Rect::new(r.right() + 9.0, r.y, 386.0, r.h),
-        HAlign::Left,
-        VAlign::Center,
-    );
 }
 
 fn draw_button_content(gfx: &Gfx, rect: &Rect, label: &str, glyph: Option<(Glyph, f32)>, glyph_color: Color, text_color: Color) {

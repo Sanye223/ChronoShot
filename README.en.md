@@ -2,13 +2,13 @@
 
 [简体中文](README.md) | **English**
 
-> Automatically capture the full screen and save it as PNG at a fixed interval in seconds or minutes. **Pure Rust + Win32 native implementation, no runtime dependencies**: a single EXE of about **443 KB** opens with a double-click and uses about 45 MB of memory. Only this edition is maintained in this repository.
+> Automatically capture the full screen and save it as PNG at a fixed interval in seconds or minutes. **Pure Rust + Win32 native implementation, no runtime dependencies**: a single EXE of about **442 KB** opens with a double-click and uses about 45 MB of memory. Only this edition is maintained in this repository.
 
-**Current version: v1.1** (2026-12-27) · See [CHANGELOG.md](CHANGELOG.md) for changes
+**Current version: v1.2** (2026-12-28) · See [CHANGELOG.md](CHANGELOG.md) for changes
 
 ## Download
 
-Get the latest version from [GitHub Releases](https://github.com/Sanye223/ChronoShot/releases/latest): download `ChronoShot-v1.1-win64.zip` (contains the EXE and documentation) or the standalone `ChronoShot-v1.1-win64.exe`.
+Get the latest version from [GitHub Releases](https://github.com/Sanye223/ChronoShot/releases/latest): download `ChronoShot-v1.2-win64.zip` (contains the EXE and documentation) or the standalone `ChronoShot-v1.2-win64.exe`.
 
 ![Interface preview](ChronoShot-rs/assets/preview.png)
 
@@ -16,7 +16,7 @@ Get the latest version from [GitHub Releases](https://github.com/Sanye223/Chrono
 
 - **Timed screenshots in seconds / minutes**: seconds 1–86400 (24 hours), minutes 1–10080 (7 days); supports `− / +` stepper, direct input and presets of 10 s / 30 s / 1 min / 5 min / 15 min.
 - **Auto-stop timer**: a new toggle; when enabled, set 1–720 hours or 1–43200 minutes (up to 30 days), with `− / +` stepper, direct input and an hours / minutes unit switch. Stops automatically at the set time and reports how many screenshots were saved; while running, the card shows a live time-left countdown in `HH:MM:SS`.
-- **Capture immediately on start**: clicking “Start scheduled capture” saves the first screenshot right away, then repeats at the interval. The window is automatically moved to the system tray by default and hidden momentarily during a capture so it never captures itself.
+- **Capture immediately on start**: clicking “Start scheduled capture” saves the first screenshot right away, then repeats at the interval. The window is always moved to the system tray on start and hidden momentarily during a capture so it never captures itself.
 - **Capture now**: take an extra screenshot at any time; `Ctrl + Shift + S` works while the window is active. A manual capture also hides and restores the window briefly without interrupting a running schedule.
 - **Game-friendly**: screen capture, PNG encoding and thumbnails all run on a background thread below normal priority (BELOW_NORMAL); the UI thread never blocks, and PNG uses a fast compression setting. Measured single-capture CPU dropped from about 0.2 s to about 0.05 s of single-core time; average single-core usage at a 30-second interval is about 0.14%.
 - **Input and validation**: interval controls (input / stepper / presets / unit / toggle / browse) and the auto-stop toggle and duration controls are locked while running. Invalid input (empty / 0) disables the primary button and shows a hint; choosing a preset or `+` recovers. An empty / 0 auto-stop duration also disables the primary button and shows the valid range in the top-right of the card.
@@ -35,7 +35,7 @@ Get the latest version from [GitHub Releases](https://github.com/Sanye223/Chrono
 - **Window appearance**: borderless card as the whole window, with **true 24 DIP antialiased rounded corners** (layered window with per-pixel alpha, desktop shows through outside the corners); drag the title bar to move. When idle, `×` quits and `—` minimizes to tray; while running, `× / —` only minimize to tray and explain that the task is still running in the background.
 - **Single instance**: launching the program again while it is running brings the background window to the front and exits.
 - **Output and protection**: PNG naming `截屏_YYYYMMDD_HHMMSS.png` (Screenshot_YYYYMMDD_HHMMSS.png), with `_2` etc. added for repeats within the same second; multiple monitors are stitched into one virtual-desktop image at physical pixels; all-black frames from a locked / asleep screen are skipped and retried next interval; save failures show a hint and are retried continuously.
-- **Config persistence**: interval, unit, save location, tray option, and auto-stop toggle / value / unit (`auto_stop_enabled`, `auto_stop_value`, `auto_stop_unit`) are debounced and saved to `%APPDATA%\ChronoShot\ChronoShot.ini` (values follow QSettings escaping for `\` and quotes, staying compatible with the old config file format).
+- **Config persistence**: interval, unit, save location, and auto-stop toggle / value / unit (`auto_stop_enabled`, `auto_stop_value`, `auto_stop_unit`) are debounced and saved to `%APPDATA%\ChronoShot\ChronoShot.ini` (values follow QSettings escaping for `\` and quotes, staying compatible with the old config file format).
 
 ## Usage
 
@@ -66,7 +66,7 @@ Get the latest version from [GitHub Releases](https://github.com/Sanye223/Chrono
 ## Source layout
 
 ```
-ChronoShot.exe               # final build (~443 KB)
+ChronoShot.exe               # final build (~442 KB)
 ChronoShot-rs/
 ├── Cargo.toml / Cargo.lock  # only two direct deps: windows 0.57, png 0.18
 ├── build.rs                 # invokes rc.exe to embed icon, DPI manifest and version info

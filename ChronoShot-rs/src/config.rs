@@ -149,7 +149,6 @@ pub struct Config {
     pub interval_value: i32,
     pub interval_unit: u8,
     pub folder: String,
-    pub minimize_on_start: bool,
     pub auto_stop_enabled: bool,
     pub auto_stop_value: i32,
     pub auto_stop_unit: u8,
@@ -161,7 +160,6 @@ impl Default for Config {
             interval_value: 30,
             interval_unit: UNIT_SECONDS,
             folder: String::new(),
-            minimize_on_start: true,
             auto_stop_enabled: false,
             auto_stop_value: DEFAULT_AUTO_STOP_VALUE,
             auto_stop_unit: AUTO_STOP_UNIT_HOURS,
@@ -217,7 +215,6 @@ impl Config {
                             cfg.interval_unit = if val.parse::<i32>().unwrap_or(0) == 1 { UNIT_MINUTES } else { UNIT_SECONDS };
                         }
                         "folder" => cfg.folder = unescape_ini(val),
-                        "minimize_on_start" => cfg.minimize_on_start = !val.eq_ignore_ascii_case("false") && val != "0",
                         "auto_stop_enabled" => {
                             cfg.auto_stop_enabled = !val.eq_ignore_ascii_case("false") && val != "0"
                         }
@@ -252,11 +249,10 @@ impl Config {
         let cfg = self.clone().normalized();
         let path = Self::settings_path();
         let content = format!(
-            "[General]\r\ninterval_value={}\r\ninterval_unit={}\r\nfolder={}\r\nminimize_on_start={}\r\nauto_stop_enabled={}\r\nauto_stop_value={}\r\nauto_stop_unit={}\r\n",
+            "[General]\r\ninterval_value={}\r\ninterval_unit={}\r\nfolder={}\r\nauto_stop_enabled={}\r\nauto_stop_value={}\r\nauto_stop_unit={}\r\n",
             cfg.interval_value,
             cfg.interval_unit,
             escape_ini(&cfg.folder),
-            if cfg.minimize_on_start { "true" } else { "false" },
             if cfg.auto_stop_enabled { "true" } else { "false" },
             cfg.auto_stop_value,
             cfg.auto_stop_unit
@@ -268,6 +264,10 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
+
+    /// 修改 CHRONOSHOT_DATA_DIR 的测试必须串行执行，避免并行测试互相影响。
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn ini_escape_roundtrip() {
@@ -305,11 +305,11 @@ mod tests {
 
     #[test]
     fn auto_stop_config_is_normalized_and_roundtrips() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let base = Config {
             interval_value: 30,
             interval_unit: UNIT_SECONDS,
             folder: "C:\\shots".to_string(),
-            minimize_on_start: true,
             auto_stop_enabled: true,
             auto_stop_value: 8,
             auto_stop_unit: AUTO_STOP_UNIT_HOURS,
@@ -346,5 +346,32 @@ mod tests {
         assert_eq!(loaded.auto_stop_value, 90);
         assert_eq!(loaded.auto_stop_unit, AUTO_STOP_UNIT_MINUTES);
         assert_eq!(loaded.folder, "C:\\snap shots");
+    }
+
+    #[test]
+    fn legacy_minimize_on_start_is_ignored_and_not_written_back() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("chronoshot-legacy-cfg-test-{}", std::process::id()));
+        let _ = fs::create_dir_all(&dir);
+        fs::write(
+            dir.join("ChronoShot.ini"),
+            "[General]\r\ninterval_value=45\r\ninterval_unit=0\r\nminimize_on_start=false\r\n",
+        )
+        .unwrap();
+        let old = env::var("CHRONOSHOT_DATA_DIR").ok();
+        env::set_var("CHRONOSHOT_DATA_DIR", &dir);
+        let loaded = Config::load();
+        loaded.save();
+        let saved = fs::read_to_string(dir.join("ChronoShot.ini")).unwrap();
+        match old {
+            Some(v) => env::set_var("CHRONOSHOT_DATA_DIR", v),
+            None => env::remove_var("CHRONOSHOT_DATA_DIR"),
+        }
+        let _ = fs::remove_dir_all(&dir);
+
+        // 旧版关掉过该开关的配置也能正常读取其它键，保存时不再写出废弃键。
+        assert_eq!(loaded.interval_value, 45);
+        assert!(saved.contains("interval_value=45"));
+        assert!(!saved.contains("minimize_on_start"));
     }
 }

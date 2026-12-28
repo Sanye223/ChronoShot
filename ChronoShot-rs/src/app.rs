@@ -280,7 +280,6 @@ pub struct App {
     pub value: Option<i32>,
     pub unit: u8,
     pub folder: String,
-    pub minimize_on_start: bool,
     pub interval_edit: EditBuffer,
     pub auto_stop_enabled: bool,
     pub auto_stop_value: Option<i32>,
@@ -331,7 +330,6 @@ impl App {
         let value = Some(cfg.interval_value);
         let unit = cfg.interval_unit;
         let folder = cfg.folder.clone();
-        let minimize_on_start = cfg.minimize_on_start;
         let auto_stop_enabled = cfg.auto_stop_enabled;
         let auto_stop_value = Some(cfg.auto_stop_value);
         let auto_stop_unit = cfg.auto_stop_unit;
@@ -364,7 +362,6 @@ impl App {
             value,
             unit,
             folder,
-            minimize_on_start,
             interval_edit: EditBuffer::new(edit_text),
             auto_stop_enabled,
             auto_stop_value,
@@ -1122,13 +1119,6 @@ impl App {
                     }
                 }
             }
-            Hit::Toggle => {
-                if !self.running {
-                    self.minimize_on_start = !self.minimize_on_start;
-                    self.schedule_save();
-                    self.invalidate();
-                }
-            }
             Hit::AutoStopToggle => {
                 if !self.running {
                     self.auto_stop_enabled = !self.auto_stop_enabled;
@@ -1254,7 +1244,6 @@ impl App {
                 interval_value: v,
                 interval_unit: self.unit,
                 folder: self.folder.clone(),
-                minimize_on_start: self.minimize_on_start,
                 auto_stop_enabled: self.auto_stop_enabled,
                 auto_stop_value: self.auto_stop_value.unwrap_or(self.cfg.auto_stop_value),
                 auto_stop_unit: self.auto_stop_unit,
@@ -1321,7 +1310,8 @@ impl App {
             None
         };
         self.first_capture = true;
-        if self.minimize_on_start && self.tray.added {
+        // 开始后固定收进托盘，避免截到本窗口；没有托盘时交由截图流程临时隐藏并恢复。
+        if self.tray.added {
             unsafe {
                 let _ = ShowWindow(hwnd, SW_HIDE);
             }
